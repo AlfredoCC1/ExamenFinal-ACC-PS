@@ -2,6 +2,8 @@ package edu.pe.gymtracker.stepdefinitions;
 
 import edu.pe.gymtracker.questions.ExerciseVisible;
 import edu.pe.gymtracker.tasks.AddExercise;
+import edu.pe.gymtracker.tasks.DeleteExercise;
+import edu.pe.gymtracker.ui.ExerciseForm;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -10,6 +12,8 @@ import net.serenitybdd.annotations.Managed;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.abilities.BrowseTheWeb;
 import org.openqa.selenium.WebDriver;
+import net.serenitybdd.screenplay.actions.Click;
+import net.serenitybdd.screenplay.actions.Enter;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -60,4 +64,48 @@ public class ExerciseStepDefinitions {
     public void deberia_ver_el_ejercicio_en_la_lista(String nombre) {
         assertTrue(actor.asksFor(ExerciseVisible.named(nombre)));
     }
+
+    /*@And("existe el ejercicio {string} en la lista")
+    public void existe_el_ejercicio_en_la_lista(String nombre) {
+        assertTrue(actor.asksFor(ExerciseVisible.named(nombre)));
+    }*/
+
+    @And("existe el ejercicio {string} en la lista")
+    public void existe_el_ejercicio_en_la_lista(String nombre) {
+        if (!actor.asksFor(ExerciseVisible.named(nombre))) {
+            actor.attemptsTo(
+                    AddExercise.withData(nombre, "Pecho", "Fuerza")
+            );
+        }
+
+        assertTrue(actor.asksFor(ExerciseVisible.named(nombre)));
+    }
+
+    @When("selecciona el ejercicio {string}")
+    public void selecciona_el_ejercicio(String nombre) {
+        actor.attemptsTo(
+                Click.on(ExerciseForm.exerciseInList(nombre))
+        );
+    }
+
+    @And("cambia el nombre a {string}")
+    public void cambia_el_nombre(String nuevoNombre) {
+        actor.attemptsTo(
+                Click.on(ExerciseForm.NOMBRE_INPUT),
+                Enter.theValue(nuevoNombre).into(ExerciseForm.NOMBRE_INPUT)
+        );
+    }
+
+    @When("elimina el ejercicio {string}")
+    public void elimina_el_ejercicio(String nombre) {
+        actor.attemptsTo(
+                DeleteExercise.called(nombre)
+        );
+    }
+
+    @Then("no deberia ver el ejercicio {string} en la lista")
+    public void no_deberia_ver_el_ejercicio_en_la_lista(String nombre) {
+        assertTrue(!actor.asksFor(ExerciseVisible.named(nombre)));
+    }
+
 }
